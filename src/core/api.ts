@@ -18,6 +18,7 @@ export const resolveSettings = (settings: VctrfxSettings = {}): ResolvedSettings
   clip: settings.clip ?? 'shape',
   animate: settings.animate ?? true,
   format: settings.format ?? 'preserve',
+  ...(settings.time === undefined ? {} : { time: settings.time }),
 })
 
 const signature = (source: string, effects: readonly Effect[], settings: ResolvedSettings): string =>

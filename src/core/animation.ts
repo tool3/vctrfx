@@ -30,3 +30,17 @@ export const rule = (selector: string, declarations: string): string => `${selec
 
 export const animationDeclaration = (name: string, duration: string, timing = 'linear'): string =>
   `animation:${name} ${duration} ${timing} infinite`
+
+export const cycleProgress = (time: number, duration: number): number =>
+  duration > 0 ? (((time % duration) + duration) % duration) / duration : 0
+
+export const discreteAt = <T>(values: readonly T[], time: number, duration: number): T =>
+  values[Math.min(values.length - 1, Math.floor(cycleProgress(time, duration) * values.length))] as T
+
+export const linearAt = (values: readonly number[], time: number, duration: number): number => {
+  const position = cycleProgress(time, duration) * (values.length - 1)
+  const segment = Math.min(values.length - 2, Math.floor(position))
+  const from = values[segment] ?? 0
+  const to = values[segment + 1] ?? from
+  return from + (to - from) * (position - segment)
+}

@@ -1,4 +1,4 @@
-import { animationDeclaration, keyframes } from '../core/animation.ts'
+import { animationDeclaration, cycleProgress, keyframes } from '../core/animation.ts'
 import { defineEffect, layerStage } from '../core/effect.ts'
 import { cover, expanded, group, pattern, rect } from '../core/layers.ts'
 import { clamp, formatNumber } from '../core/numbers.ts'
@@ -37,6 +37,8 @@ export const scanlines = ({
       const animationName = context.uid('scanroll')
       const pitch = Math.max(gap, 0.1)
       const motion = animated && context.motion
+      const duration = pitch / Math.max(speed, 0.1)
+      const sampled = animated && context.time !== undefined
       const area = angle === 0 ? context.viewport : expanded(context.viewport, 1.6)
       const shape = clipped(content, context, clip)
       const overlay = cover(area, {
@@ -66,9 +68,13 @@ export const scanlines = ({
           shape?.content ?? content,
           motion
             ? group([overlay], {
-                style: animationDeclaration(animationName, `${formatNumber(pitch / Math.max(speed, 0.1))}s`),
+                style: animationDeclaration(animationName, `${formatNumber(duration)}s`),
               })
-            : overlay,
+            : sampled
+              ? group([overlay], {
+                  transform: `translate(0 ${formatNumber(pitch * cycleProgress(context.time ?? 0, duration))})`,
+                })
+              : overlay,
         ]),
       }
     }),
