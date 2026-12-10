@@ -1,4 +1,4 @@
-import { animate } from '../core/animation.ts'
+import { animate, discreteAt } from '../core/animation.ts'
 import { defineEffect, filterStage } from '../core/effect.ts'
 import { RGB_CHANNELS, componentTransfer, primitive, transfer } from '../core/filter.ts'
 import { clamp } from '../core/numbers.ts'
@@ -36,6 +36,12 @@ export const grain = ({
       const frames = Array.from({ length: FRAME_COUNT }, (_, index) =>
         Math.round(context.range(0, 512, `frame${index}`)),
       )
+      const seeds = [...frames, frames[0] ?? 0]
+      const duration = clamp(FRAME_COUNT / Math.max(speed, 0.1), 0.05, 60)
+      const seed =
+        animated && context.time !== undefined
+          ? discreteAt(seeds, context.time, duration)
+          : Math.round(context.range(0, 512, 'seed'))
       return {
         primitives: [
           primitive(
@@ -45,15 +51,15 @@ export const grain = ({
               baseFrequency: clamp(size, 0.01, 4),
               numOctaves: 3,
               stitchTiles: 'stitch',
-              seed: Math.round(context.range(0, 512, 'seed')),
+              seed,
               result: noise,
             },
             motion
               ? [
                   animate({
                     attributeName: 'seed',
-                    values: [...frames, frames[0] ?? 0].join(';'),
-                    dur: `${clamp(FRAME_COUNT / Math.max(speed, 0.1), 0.05, 60)}s`,
+                    values: seeds.join(';'),
+                    dur: `${duration}s`,
                     calcMode: 'discrete',
                   }),
                 ]

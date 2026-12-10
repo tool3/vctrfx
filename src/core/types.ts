@@ -49,6 +49,7 @@ export interface VctrfxSettings {
   readonly scope?: string
   readonly clip?: 'shape' | 'none'
   readonly animate?: boolean
+  readonly time?: number
   readonly format?: OutputFormat
 }
 
@@ -58,6 +59,7 @@ export interface ResolvedSettings {
   readonly scope: string
   readonly clip: 'shape' | 'none'
   readonly animate: boolean
+  readonly time?: number
   readonly format: OutputFormat
 }
 
@@ -67,6 +69,7 @@ export interface EffectContext {
   readonly artwork: readonly SvgNode[]
   readonly settings: ResolvedSettings
   readonly motion: boolean
+  readonly time: number | undefined
   readonly uid: (hint: string) => string
   readonly sharedId: (hint: string) => string
   readonly random: (key: string | number) => number

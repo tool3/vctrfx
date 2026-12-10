@@ -1,4 +1,4 @@
-import { animate } from '../core/animation.ts'
+import { animate, linearAt } from '../core/animation.ts'
 import { defineEffect, filterStage } from '../core/effect.ts'
 import { primitive } from '../core/filter.ts'
 import { clamp, formatNumber } from '../core/numbers.ts'
@@ -25,13 +25,16 @@ export const wave = ({
         const noise = context.uid('wave-noise')
         const base = clamp(frequency, 0.0001, 2)
         const motion = animated && context.motion
+        const cycle = [base, base * 1.6, base]
+        const duration = 1 / Math.max(speed, 0.01)
+        const baseFrequency = animated && context.time !== undefined ? linearAt(cycle, context.time, duration) : base
         return {
           primitives: [
             primitive(
               'feTurbulence',
               {
                 type: 'fractalNoise',
-                baseFrequency: base,
+                baseFrequency,
                 numOctaves: Math.max(Math.round(octaves), 1),
                 seed: Math.round(context.range(0, 512, 'seed')),
                 result: noise,
@@ -40,8 +43,8 @@ export const wave = ({
                 ? [
                     animate({
                       attributeName: 'baseFrequency',
-                      values: `${formatNumber(base)};${formatNumber(base * 1.6)};${formatNumber(base)}`,
-                      dur: `${formatNumber(1 / Math.max(speed, 0.01))}s`,
+                      values: cycle.map(formatNumber).join(';'),
+                      dur: `${formatNumber(duration)}s`,
                     }),
                   ]
                 : [],
